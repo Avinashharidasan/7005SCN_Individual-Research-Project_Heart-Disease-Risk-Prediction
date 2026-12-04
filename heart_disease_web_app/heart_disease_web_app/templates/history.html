@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Prediction history{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">YOUR RECORDS</div><h1>Prediction history</h1><p class="muted">A private list of predictions saved under your account on this device.</p></div></div>
+<section class="panel table-panel">
+{% if rows %}
+<div class="table-scroll"><table><thead><tr><th>#</th><th>Date and time</th><th>Model output</th><th>Class 1 probability</th><th>Input details</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row['id'] }}</td><td>{{ row['created_at'][:16].replace('T',' ') }}</td><td><span class="result-tag {{ 'tag-positive' if row['prediction'] else 'tag-negative' }}">{{ 'Heart disease class' if row['prediction'] else 'No heart disease class' }}</span></td><td>{{ '%.1f'|format(row['probability']*100) }}%</td><td><details><summary>View features</summary><pre>{{ row['inputs_json']|tojson if false else row['inputs_json'] }}</pre></details></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state"><span>▤</span><h3>No predictions yet</h3><p>Once you run a prediction, it will be saved here.</p><a class="btn primary" href="{{ url_for('dashboard') }}">Go to dashboard</a></div>{% endif %}
+</section>
+{% endblock %}

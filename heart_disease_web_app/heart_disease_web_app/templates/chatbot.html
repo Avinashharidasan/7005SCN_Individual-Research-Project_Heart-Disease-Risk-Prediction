@@ -1,0 +1,226 @@
+
+{% extends "base.html" %}
+
+{% block title %}Heart Health Chat{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">EDUCATIONAL ASSISTANT</div>
+        <h1>Heart Health Chat</h1>
+        <p class="muted">
+            Ask general questions about the heart and cardiovascular health.
+        </p>
+    </div>
+
+    <span class="heading-chip">AI-powered · Google Gemini</span>
+</div>
+
+<div class="chat-layout">
+
+    <section class="panel chat-panel">
+
+        <div class="chat-head">
+            <span class="chat-avatar">♥</span>
+            <div>
+                <b>HeartWise assistant</b>
+                <small>
+                    <span class="status-dot"></span>
+                    General health information · Gemini AI
+                </small>
+            </div>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+            <div class="message bot">
+                Hello! I'm HeartWise, your AI-powered educational assistant
+                powered by Google Gemini. Ask me about heart health,
+                cardiovascular diseases, blood pressure, cholesterol,
+                and healthy lifestyle habits.
+            </div>
+        </div>
+
+        <form id="chatForm" class="chat-input">
+            <input
+                id="chatText"
+                type="text"
+                placeholder="Ask a general heart-health question..."
+                autocomplete="off"
+                required
+            >
+            <button type="submit" class="btn primary">
+                Send
+            </button>
+        </form>
+
+        <p class="tiny-note">
+            Powered by Google Gemini API. Educational information only.
+            This chatbot does not provide medical diagnoses or replace
+            professional medical care. Avoid sharing personal identifiers
+            or sensitive medical details.
+        </p>
+
+    </section>
+
+    <aside class="panel prompt-panel">
+
+        <div class="eyebrow">SUGGESTED TOPICS</div>
+
+        <h3>Try asking about</h3>
+
+        <button type="button" class="prompt"
+            data-q="What does blood pressure mean?">
+            What does blood pressure mean? ↗
+        </button>
+
+        <button type="button" class="prompt"
+            data-q="How does cholesterol affect heart health?">
+            Cholesterol and heart health ↗
+        </button>
+
+        <button type="button" class="prompt"
+            data-q="What kinds of exercise support heart health?">
+            Exercise and heart health ↗
+        </button>
+
+        <button type="button" class="prompt"
+            data-q="What are common cardiovascular risk factors?">
+            Common risk factors ↗
+        </button>
+
+        <div class="notice danger-note">
+            For chest pain, severe breathlessness, fainting,
+            or possible heart-attack symptoms, contact emergency
+            services immediately.
+        </div>
+
+    </aside>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+const form = document.getElementById('chatForm');
+const input = document.getElementById('chatText');
+const messages = document.getElementById('chatMessages');
+
+const chatHistory = [];
+
+function addMessage(text, who) {
+
+    const div = document.createElement('div');
+
+    div.className = 'message ' + who;
+
+    div.textContent = text;
+
+    messages.appendChild(div);
+
+    messages.scrollTop = messages.scrollHeight;
+}
+
+
+async function sendMessage(text) {
+
+    if (!text.trim()) return;
+
+    const clean = text.trim();
+
+    addMessage(clean, 'user');
+
+    input.value = '';
+
+    input.disabled = true;
+
+    const sendButton = form.querySelector('button');
+
+    sendButton.disabled = true;
+
+    sendButton.textContent = 'Thinking...';
+
+    try {
+
+        const response = await fetch(
+            '{{ url_for("chat") }}',
+            {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    message: clean,
+                    history: chatHistory.slice(-10)
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        const reply = data.reply ||
+            'The assistant did not return a response.';
+
+        addMessage(reply, 'bot');
+
+        if (response.ok) {
+
+            chatHistory.push(
+                { role: 'user', content: clean },
+                { role: 'assistant', content: reply }
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error('Gemini Chat Error:', error);
+
+        addMessage(
+            'Sorry, the AI assistant is temporarily unavailable. Please check your Flask server, Gemini API key and internet connection.',
+            'bot'
+        );
+
+    } finally {
+
+        input.disabled = false;
+
+        sendButton.disabled = false;
+
+        sendButton.textContent = 'Send';
+
+        input.focus();
+
+    }
+
+}
+
+
+form.addEventListener('submit', function(event) {
+
+    event.preventDefault();
+
+    sendMessage(input.value);
+
+});
+
+
+document.querySelectorAll('.prompt').forEach(button => {
+
+    button.addEventListener('click', function() {
+
+        sendMessage(this.dataset.q);
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

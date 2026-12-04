@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}About{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">ABOUT THE PROJECT</div><h1>About HeartWise</h1><p class="muted">An explainable machine-learning research prototype for heart disease classification.</p></div></div>
+<section class="panel about-hero"><div class="about-heart">♥</div><div><div class="eyebrow">7005SCN · INDIVIDUAL RESEARCH PROJECT</div><h2>Prediction, interpretability, and accessible education.</h2><p>HeartWise demonstrates how a trained Support Vector Machine classifier can be presented through a simple web interface. The application accepts the eleven features used by the research dataset and displays the model's class prediction and estimated class probability.</p></div></section>
+<div class="three-cards">
+ <section class="panel"><div class="card-icon">01</div><h3>Machine learning</h3><p>Uses the saved SVM pipeline, including its fitted preprocessing steps, to classify the supplied feature values.</p></section>
+ <section class="panel"><div class="card-icon">02</div><h3>Prediction history</h3><p>Stores the signed-in user's previous model outputs in a local SQLite database for this prototype.</p></section>
+ <section class="panel"><div class="card-icon">03</div><h3>Heart-health education</h3><p>Provides general, prewritten educational information about cardiovascular health. It does not provide personal medical advice.</p></section>
+</div>
+<section class="notice danger-note large-notice"><b>Clinical limitation:</b> This is an academic prototype trained on a public dataset. It has not been clinically validated, is not a medical device, and must not be used for diagnosis, treatment, or emergency decisions. Model probability is not the same as an individual's clinically established risk.</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">YOUR WORKSPACE</div><h1>Good day, {{ current_user }}.</h1><p class="muted">Enter the dataset features below to run the saved SVM research model.</p></div>
+  <div class="heading-chip"><span class="status-dot"></span> Model ready · SVM</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><span class="stat-icon">▤</span><div class="stat-label">Predictions saved</div><div class="stat-number">{{ total }}</div><div class="stat-foot">Your account history</div></div>
+  <div class="stat-card"><span class="stat-icon">♥</span><div class="stat-label">Positive model outputs</div><div class="stat-number">{{ positive }}</div><div class="stat-foot">Not a clinical diagnosis</div></div>
+  <div class="stat-card"><span class="stat-icon">◎</span><div class="stat-label">Classifier</div><div class="stat-number text-stat">SVM</div><div class="stat-foot">Saved pipeline with preprocessing</div></div>
+</div>
+<div class="content-grid">
+  <section class="panel form-panel">
+    <div class="panel-heading"><div><div class="eyebrow">NEW ASSESSMENT</div><h2>Patient feature input</h2></div><span class="pill">11 dataset features</span></div>
+    <div class="notice"><b>Research use only.</b> This model output is not a medical diagnosis or a validated personal risk assessment.</div>
+    <form method="post" action="{{ url_for('predict') }}" class="feature-form">
+      {% for key,label,kind,minimum,maximum,options in fields %}
+      <label>{{ label }}
+        {% if kind == 'select' %}
+          <select name="{{ key }}" required>
+            {% for option in options %}<option value="{{ option }}">{{ option }}</option>{% endfor %}
+          </select>
+        {% else %}
+          <input type="number" name="{{ key }}" min="{{ minimum }}" max="{{ maximum }}" step="{{ '0.1' if key == 'Oldpeak' else '1' }}" value="{{ options }}" required>
+        {% endif %}
+      </label>
+      {% endfor %}
+      <div class="form-actions"><button class="btn primary">Generate model prediction <span>→</span></button><span class="muted tiny">Values are processed by the saved SVM pipeline.</span></div>
+    </form>
+  </section>
+  <aside class="side-column">
+    <section class="panel mini-panel"><div class="panel-heading"><div><div class="eyebrow">RECENT ACTIVITY</div><h2>Latest predictions</h2></div><a class="text-link" href="{{ url_for('history') }}">View all</a></div>
+      {% if recent %}
+        <div class="activity-list">{% for row in recent[:5] %}
+          <div class="activity-row"><span class="activity-bullet {{ 'positive' if row['prediction'] else 'negative' }}"></span><div class="activity-main"><b>{{ 'Positive model output' if row['prediction'] else 'Negative model output' }}</b><small>{{ row['created_at'][:16].replace('T',' ') }}</small></div><strong>{{ '%.0f'|format(row['probability']*100) }}%</strong></div>
+        {% endfor %}</div>
+      {% else %}<p class="muted">Your saved predictions will appear here.</p>{% endif %}
+    </section>
+    <section class="panel chart-panel"><div class="eyebrow">ACTIVITY OVERVIEW</div><h2>Your recent model outputs</h2><canvas id="activityChart" height="190"></canvas><p class="tiny-note">Counts are based only on your saved predictions.</p></section>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const recent = {{ recent|map(attribute='prediction')|list|tojson }};
+const pos = recent.filter(v => v === 1).length;
+const neg = recent.filter(v => v === 0).length;
+new Chart(document.getElementById('activityChart'), {
+ type:'doughnut',
+ data:{labels:['Positive output','Negative output'],datasets:[{data:[pos,neg],backgroundColor:['#5c9d76','#c8dfce'],borderWidth:0,hoverOffset:5}]},
+ options:{plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}}},cutout:'68%'}
+});
+</script>
+{% endblock %}
